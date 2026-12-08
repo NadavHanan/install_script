@@ -12,7 +12,7 @@ pick=$(printf '%s\n' \
     "remove package" \
     "update system" \
     "system" \
-    | tofi --prompt-text "system > ")
+    | tofi --prompt-text "menu > ")
 
 case "$pick" in
     passmenu-tofi)  exec passmenu-tofi ;;
@@ -20,11 +20,10 @@ case "$pick" in
     music)          exec music ;;
     links)          exec links ;;
     power-profile)  exec power-profile ;;
-    # Needs a real terminal for the sudo prompt + fzf; app-id TUI triggers
-    # the float+center windowrule in looknfeel.lua.
-    "install package") exec foot --app-id TUI -e pkg-install ;;
-    "remove package")  exec foot --app-id TUI -e pkg-remove ;;
-    "update system")   exec foot --app-id TUI -e update ;;
+    # These need a terminal (sudo prompt, fzf).
+    "install package") exec tui pkg install ;;
+    "remove package")  exec tui pkg remove ;;
+    "update system")   exec tui update ;;
     system)         exec system-menu ;;
     "")             exit 0 ;;
 esac

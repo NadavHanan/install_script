@@ -25,16 +25,8 @@ hl.window_rule({
   size      = { 900, 500 },
 })
 
-hl.window_rule({
-  match = { class = "localsend|org.gnome.Calculator" },
-  float = true,
-  center = true,
-  size = { 400, 600 },
-})
-
--- TUI helper terminals are tagged with app-id "TUI" by their launchers
--- (bindings.lua launch_tui and bin/menus). Hand-opened terminals keep the
--- default "foot" app-id, so they tile as normal.
+-- Terminals opened by bin/tui have app-id "TUI". Terminals opened by hand
+-- keep the default app-id, so they tile as normal.
 hl.window_rule({
   match  = { class = "TUI" },
   float  = true,

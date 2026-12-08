@@ -14,10 +14,10 @@ mapfile -t entries < <(find "$STORE" -name '*.gpg' \
 picked=$(printf '%s\n' "${entries[@]}" | tofi --prompt-text "pass > ")
 [[ -z "$picked" ]] && exit 0
 
-#TODO copied secrets stay in cliphist's history until it ages out; proper fix is filtering in the cliphist-store watcher.
+# --sensitive keeps the secret out of cliphist's history.
 copy_secret() {  # copy to both selections, wipe them after 45s (pass convention)
-    printf '%s' "$1" | wl-copy
-    printf '%s' "$1" | wl-copy --primary
+    printf '%s' "$1" | wl-copy --sensitive
+    printf '%s' "$1" | wl-copy --sensitive --primary
     ( sleep 45; wl-copy -c; wl-copy -pc ) &
 }
 

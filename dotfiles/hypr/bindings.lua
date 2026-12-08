@@ -1,6 +1,5 @@
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
-local termlunch = "uwsm-app -- " .. Terminal .. " "
 
 -- main binds
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(Terminal))
@@ -10,24 +9,11 @@ hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("menus"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(Browser))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(FileManager))
 
--- tuis
--- All TUI helper terminals get the "TUI" app-id tag (float+center comes
--- from the windowrule in looknfeel.lua). Terminals opened by hand keep the
--- default foot app-id, so the rule never touches them.
-local function launch_tui(app, size)
-  return function()
-    hl.dispatch(hl.dsp.exec_cmd(termlunch .. "--app-id TUI " .. app, {
-      float = true,
-      center = true,
-      size = size or { 800, 600 }
-    }))
-  end
-end
-
-hl.bind(mainMod .. " + CTRL + W", launch_tui("impala"))
-hl.bind(mainMod .. " + CTRL + B", launch_tui("bluetui"))
-hl.bind(mainMod .. " + CTRL + A", launch_tui("wiremix"))
-hl.bind(mainMod .. " + C", launch_tui("qalc", { 480, 300 }))
+-- tuis: bin/tui opens them in a terminal that floats (rule in looknfeel.lua)
+hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("tui impala"))
+hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("tui bluetui"))
+hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd("tui wiremix"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("tui qalc"))
 
 hl.bind("Print", hl.dsp.exec_cmd("screenshot"))
 
@@ -45,10 +31,10 @@ hl.bind(mainMod .. " + V", function()
   hl.dispatch(hl.dsp.window.resize({ x = 600, y = 500 }))
 end)
 
--- scratchpad
+-- scratchpad (the rule in looknfeel.lua puts it on special:magic)
 hl.bind(mainMod .. " + S", function()
   if hl.get_window("class:^(scratchpad-term)$") == nil then
-    hl.exec_cmd(termlunch .. "--class scratchpad-term", { workspace = "special:magic" })
+    hl.exec_cmd("uwsm-app -- " .. Terminal .. " --app-id scratchpad-term")
   else
     hl.dispatch(hl.dsp.workspace.toggle_special("magic"))
   end
@@ -73,6 +59,7 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("volume mute"), { locked = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("volume micmute"), { locked = true })
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightness up"), { repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightness down"), { repeating = true })
+-- ThinkPad only: cycle the keyboard backlight
 hl.bind("XF86Display",
   hl.dsp.exec_cmd(
-    'sh -c \'[[ $(brightnessctl get -d "tpacpi::kbd_backlight") -eq 2 ]] && brightnessctl set -d "tpacpi::kbd_backlight" 0 || brightnessctl set -d "tpacpi::kbd_backlight" +1\''))
+    'bash -c \'[[ $(brightnessctl get -d "tpacpi::kbd_backlight") -eq 2 ]] && brightnessctl set -d "tpacpi::kbd_backlight" 0 || brightnessctl set -d "tpacpi::kbd_backlight" +1\''))

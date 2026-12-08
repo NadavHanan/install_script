@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# tui — run a terminal program in a floating window: tui <command> [args]
+# The "TUI" app-id is what the window rule in hypr/looknfeel.lua matches.
+# This is the one place that names the terminal for these windows.
+exec uwsm-app -- foot --app-id TUI "$@"

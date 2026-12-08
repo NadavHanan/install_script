@@ -1,5 +1,5 @@
-@define-color foreground #a9b1d6;
-@define-color background #1a1b26;
+@define-color foreground #c0caf5;
+@define-color background #000000;
 
 * {
   background-color: @background;
@@ -8,7 +8,7 @@
   border: none;
   border-radius: 0;
   min-height: 0;
-  font-family: 'Cascadia Code NF';
+  font-family: monospace;
   font-size: 12px;
 }
 

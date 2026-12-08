@@ -13,4 +13,4 @@ picked=$(cut -d: -f1 "$FILE" | tofi --prompt-text "choose: ")
 url=$(awk -v k="$picked" 'index($0,k ":")==1 {sub(/^[^:]*:[ \t]*/,""); print; exit}' "$FILE")
 [[ -n "$url" ]] || exit 0
 
-zen-browser "$url"
+xdg-open "$url"   # default browser, see mimeapps.list

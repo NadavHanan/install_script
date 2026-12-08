@@ -1,0 +1,9 @@
+[Default Applications]
+text/plain=nvim.desktop
+text/html=zen.desktop
+x-scheme-handler/http=zen.desktop
+x-scheme-handler/https=zen.desktop
+image/png=imv.desktop
+image/jpeg=imv.desktop
+application/pdf=org.pwmt.zathura.desktop
+inode/directory=org.gnome.Nautilus.desktop

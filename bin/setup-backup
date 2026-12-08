@@ -224,7 +224,7 @@ EOF
 
 cat > "$RUNNER" <<'EOF'
 #!/usr/bin/env bash
-# Hourly backup driver. See install/setup-backup for how the remote was chosen.
+# Hourly backup driver. See setup-backup for how the remote was chosen.
 set -uo pipefail
 POOL=/mnt/btr_pool
 if ! mountpoint -q "$POOL"; then

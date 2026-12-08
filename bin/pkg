@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# pkg — fzf picker for packages: pkg install | pkg remove
+# Run inside a terminal (pacman asks for the sudo password).
+set -euo pipefail
+
+case ${1:-} in
+    install) list=-Slq info=-Si action="-S --needed" ;;   # everything in the repos
+    remove)  list=-Qeq info=-Qi action="-Rns" ;;          # explicitly installed
+    *)       echo "usage: pkg install|remove" >&2; exit 2 ;;
+esac
+
+pkgs=$(pacman $list | fzf --multi \
+    --preview "pacman $info {1}" \
+    --preview-window 'down:60%:wrap' \
+    --header "tab: multi-select, enter: $1, esc: quit")
+[[ -z "$pkgs" ]] && exit 0
+
+# shellcheck disable=SC2086  # word splitting is wanted: one argument per package
+sudo pacman $action $pkgs

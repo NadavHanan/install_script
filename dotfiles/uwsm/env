@@ -1,0 +1,5 @@
+# Environment for the whole graphical session (read by uwsm at login).
+# Hyprland keybinds run the scripts in ~/.local/bin, so PATH has to be set
+# here: .zshrc is only read by terminals.
+export PATH="$HOME/.local/bin:$PATH"
+export QT_STYLE_OVERRIDE=Fusion

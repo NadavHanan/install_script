@@ -17,13 +17,11 @@
         }
     },
     "archinstall_language": "English",
-    "auth_config": {},
     "bootloader_config": {
         "bootloader": "Systemd-boot",
         "removable": false,
         "uki": true
     },
-    "custom_commands": [],
     "disk_config": {
         "btrfs_options": {
             "snapshot_config": null
@@ -84,30 +82,29 @@
                         ],
                         "flags": [],
                         "fs_type": "btrfs",
-                        "length": {
-                            "sector_size": null,
-                            "total_size": {
-                                "sector_size": null,
-                                "total_size": null,
-                                "unit": "B",
-                                "value": 500107862016
-                            },
-                            "unit": "Percent",
-                            "value": 100
-                        },
                         "mount_options": [
                             "compress=zstd"
                         ],
                         "mountpoint": null,
                         "obj_id": "670f10e9-70ef-403d-b253-cf228d8740d0",
                         "start": {
-                            "sector_size": null,
-                            "total_size": null,
+                            "sector_size": {
+                                "unit": "B",
+                                "value": 512
+                            },
                             "unit": "MiB",
-                            "value": 513
+                            "value": 1025
                         },
                         "status": "create",
-                        "type": "primary"
+                        "type": "primary",
+                        "size": {
+                            "sector_size": {
+                                "unit": "B",
+                                "value": 512
+                            },
+                            "unit": "MiB",
+                            "value": 0
+                        }
                     }
                 ],
                 "wipe": true
@@ -115,7 +112,9 @@
         ],
         "disk_encryption": {
             "encryption_type": "luks",
-            "partitions": ["670f10e9-70ef-403d-b253-cf228d8740d0"],
+            "partitions": [
+                "670f10e9-70ef-403d-b253-cf228d8740d0"
+            ],
             "iter_time": 2000
         }
     },
@@ -153,10 +152,7 @@
         "type": "iwd"
     },
     "ntp": true,
-    "packages": [
-        "gum",
-        "git"
-    ],
+    "packages": [],
     "pacman_config": {
         "color": true,
         "parallel_downloads": 5
@@ -170,8 +166,6 @@
             "main": "Minimal"
         }
     },
-    "script": null,
-    "services": [],
     "swap": {
         "algorithm": "zstd",
         "enabled": true

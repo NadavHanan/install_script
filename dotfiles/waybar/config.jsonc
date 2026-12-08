@@ -56,7 +56,7 @@
     "tooltip-format-disconnected": "Disconnected",
     "interval": 3,
     "spacing": 1,
-    "on-click": "foot --app-id TUI -e impala"
+    "on-click": "tui impala"
   },
   "battery": {
     "format": "{capacity}% {icon}",
@@ -79,11 +79,11 @@
     "format-disabled": "󰂲",
     "format-connected": "",
     "tooltip-format": "Devices connected: {num_connections}",
-    "on-click": "bluetui"
+    "on-click": "tui bluetui"
   },
   "pulseaudio": {
     "format": "{icon}",
-    "on-click": "foot --app-id TUI -e wiremix",
+    "on-click": "tui wiremix",
     "on-click-right": "volume mute",
     "tooltip-format": "Playing at {volume}%",
     "scroll-step": 5,

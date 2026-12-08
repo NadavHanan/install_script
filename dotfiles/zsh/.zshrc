@@ -7,7 +7,6 @@ compinit
 export EDITOR='nvim'
 export VISUAL='nvim'
 export MANPAGER='nvim +Man!'
-export QT_STYLE_OVERRIDE=Fusion
 
 # vi mode
 bindkey -v
@@ -66,4 +65,3 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
-export PATH="$PATH:$HOME/.local/bin"

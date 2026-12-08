@@ -1,0 +1,10 @@
+# user.name and user.email are added by install/chroot.sh
+[init]
+	defaultBranch = master
+[pull]
+	rebase = true
+# HTTPS pushes to GitHub log in through gh (run `gh auth login` once)
+[credential "https://github.com"]
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = !/usr/bin/gh auth git-credential

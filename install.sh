@@ -1,60 +1,57 @@
 #!/usr/bin/env bash
-# Arch installer. Run from a git clone on the Arch ISO: ./install.sh
+# Arch installer, part 1. Run as root from a git clone on the Arch ISO.
+# Asks a few questions, lets archinstall build the base system, then runs
+# install/chroot.sh inside it for everything else.
 set -euo pipefail
-# Repo root = dir the script lives in (BASH_SOURCE, not $0, works when sourced/piped).
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# ---- deps ---------------------------------------------------------------
-pacman -Sy --noconfirm --needed gum jq archinstall
-# Shared gum helpers (confirm/prompt/prompt_secret/run/heading) + UI_LOG setup.
-source "$REPO_ROOT/install/ui.sh"
+pacman -Sy --noconfirm --needed jq   # only used to build the two JSON files below
 
-clear
-confirm "Start installation?" || exit 0
+# ---- questions ----------------------------------------------------------
+read -rp  "Username: "  USERNAME
+read -rp  "Git name: "  GIT_NAME
+read -rp  "Git email: " GIT_EMAIL
+# One password for the user, root and disk encryption.
+while true; do
+    read -rsp "Password: " PASSWORD; echo
+    read -rsp "Password again: " PASSWORD2; echo
+    [[ -n "$PASSWORD" && "$PASSWORD" == "$PASSWORD2" ]] && break
+    echo "Empty or not matching, try again."
+done
 
-# ---- collect info -------------------------------------------------------
-heading "Personal information"
-prompt USERNAME "Username"
-prompt_secret USER_PASSWORD "User password"
-prompt        GIT_NAME   "Git name"
-prompt        GIT_EMAIL  "Git email"
-
-heading "Install disk"
-# List "PATH SIZE" for real disks, pick one, keep only the path. Empty = user hit Esc.
-DISK=$(lsblk -dno PATH,SIZE,TYPE | awk '$3=="disk" {print $1, $2}' | gum choose | awk '{print $1}')
-[[ -n "$DISK" ]] || exit 1
-confirm "Wipe $DISK and install Arch?" || exit 0
+lsblk -dno PATH,SIZE,MODEL
+read -rp "Disk to WIPE and install on (e.g. /dev/nvme0n1): " DISK
+[[ -b "$DISK" ]] || { echo "$DISK is not a disk" >&2; exit 1; }
+read -rp "Everything on $DISK will be deleted. Type 'yes' to continue: " answer
+[[ "$answer" == yes ]] || exit 0
 
 # ---- archinstall --------------------------------------------------------
-TMP_DIR=$(mktemp -d)
-trap 'rm -rf "$TMP_DIR"' EXIT
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 
-# Config is static except the disk; patch just that field.
-jq --arg disk "$DISK" \
-   '.disk_config.device_modifications[0].device = $disk' \
-   "$REPO_ROOT/archinstall/config.json" > "$TMP_DIR/config.json"
+# config.json is static except for the disk. archinstall has no "rest of the
+# disk" size, so compute it: the root partition starts at 1025 MiB (after the
+# 1 GiB /boot) and must leave the last MiB free for the backup GPT header.
+DISK_MIB=$(( $(lsblk -bdno SIZE "$DISK") / 1024 / 1024 ))
+jq --arg disk "$DISK" --argjson root_mib "$(( DISK_MIB - 1025 - 1 ))" '
+    .disk_config.device_modifications[0].device = $disk
+    | .disk_config.device_modifications[0].partitions[1].size.value = $root_mib
+    ' "$REPO/archinstall/config.json" > "$TMP/config.json"
 
-# "!password" (with !) = literal password key for archinstall.
-jq -n \
-   --arg user "$USERNAME" --arg pw "$USER_PASSWORD" \
-   '{users:[{username:$user, "!password":$pw, sudo:true, groups:[]}],
-     "!root-password":$pw, encryption_password:$pw}' \
-   > "$TMP_DIR/creds.json"
+jq -n --arg user "$USERNAME" --arg pw "$PASSWORD" '{
+    users: [{username: $user, "!password": $pw, sudo: true}],
+    "!root-password": $pw,
+    encryption_password: $pw
+    }' > "$TMP/creds.json"
 
-run "Running archinstall (takes a while)" \
-    archinstall --config "$TMP_DIR/config.json" --creds "$TMP_DIR/creds.json" --silent
+# Installs to /mnt and leaves it mounted.
+archinstall --config "$TMP/config.json" --creds "$TMP/creds.json" --silent
 
-# ---- post-install -------------------------------------------------------
-# archinstall may mount under /mnt/<sub>; bind the deepest /mnt* onto /mnt.
-if ! mountpoint -q /mnt; then
-    SUB=$(lsblk -no MOUNTPOINT "$DISK" | grep '^/mnt' | awk '{print length, $0}' | sort -n | cut -d' ' -f2- | head -n1)
-    mount --bind "$SUB" /mnt
-fi
-# Bind repo into chroot so all.sh can read its own scripts from inside.
-mkdir -p /mnt/root/install_script
-mount --bind "$REPO_ROOT" /mnt/root/install_script
-run "Post-install scripts" \
-    arch-chroot /mnt /bin/bash /root/install_script/install/all.sh "$USERNAME" "$GIT_NAME" "$GIT_EMAIL"
-umount /mnt/root/install_script
+# ---- everything else, inside the new system -----------------------------
+mkdir -p /mnt/root/repo
+mount --bind "$REPO" /mnt/root/repo
+arch-chroot /mnt bash /root/repo/install/chroot.sh "$USERNAME" "$GIT_NAME" "$GIT_EMAIL"
+umount /mnt/root/repo
+rmdir /mnt/root/repo
 
-gum style --bold --foreground 10 --align center 'Installation complete! Reboot when ready.'
+echo "Done. Reboot when ready."

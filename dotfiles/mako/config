@@ -2,10 +2,10 @@ group-by=app-name,summary,body
 default-timeout=5000
 outer-margin=20
 max-icon-size=32
-font=sans-serif 14px
+font=monospace 14px
 width=200
 
-text-color=#a9b1d6
+text-color=#c0caf5
 border-color=#7aa2f7
 background-color=#000000
 
