@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# setup-personal — the parts of the setup that are mine and need a login.
+# Run once after the first boot, as your user. Safe to run again: every step
+# skips itself if it is already done. Nothing secret is stored in the repo.
+set -euo pipefail
+
+step() { printf '\n==> %s\n' "$*"; }
+
+step "Packages"
+sudo pacman -S --needed tailscale rclone fuse3
+yay -S --needed claude-code t3code-bin pi
+
+step "Tailscale"
+sudo systemctl enable --now tailscaled
+tailscale status >/dev/null 2>&1 || sudo tailscale up   # prints a login link
+
+step "SSH key"
+if [[ ! -f ~/.ssh/id_ed25519 ]]; then
+    ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
+fi
+echo "Public key, to add to servers and GitHub:"
+cat ~/.ssh/id_ed25519.pub
+
+step "GitHub"
+gh auth status >/dev/null 2>&1 || gh auth login
+
+step "rclone"
+# Remotes used so far: gdrive, dropbox, onedrive, homeserver.
+if [[ -z "$(rclone listremotes)" ]]; then
+    rclone config
+fi
+if rclone listremotes | grep -qx 'gdrive:'; then
+    mkdir -p ~/GoogleDrive
+    systemctl --user enable --now rclone-gdrive.service
+fi
+
+step "Done"
+echo "claude, t3code and pi ask for their own login the first time you run them."
+echo "API keys go in ~/.config/zsh/secrets.zsh (loaded by .zshrc, not in the repo)."

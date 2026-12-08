@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Arch installer, part 2. Run by install.sh inside the new system (arch-chroot).
 # archinstall already did: disk, bootloader, user, pipewire, bluetooth, cups,
-# iwd networking, power-profiles-daemon and the ly login screen (see
+# iwd networking, power-profiles-daemon, ufw and the ly login screen (see
 # archinstall/config.json). This adds the desktop on top.
 # Args: <username> <git name> <git email>
 set -euo pipefail
@@ -15,6 +15,10 @@ HOME_DIR="/home/$USERNAME"
 # ---- packages -----------------------------------------------------------
 PKGS=(
     base-devel git openssh man-db man-pages fwupd
+    less unzip wget usbutils plocate wireless-regdb
+
+    # Intel graphics: Vulkan + hardware video decoding
+    mesa vulkan-intel intel-media-driver
 
     # compositor (ly starts it: pick "Hyprland (uwsm-managed)" at login)
     uwsm hyprland hypridle hyprlock
@@ -30,18 +34,25 @@ PKGS=(
 
     # apps
     foot nautilus gvfs file-roller zathura zathura-pdf-mupdf imv mpv
+    chromium libreoffice-fresh anki yazi yt-dlp imagemagick rclone
     xdg-utils xdg-user-dirs adwaita-cursors adwaita-icon-theme
-    ttf-cascadia-code ttf-font-awesome
+    ttf-cascadia-code otf-font-awesome
 
     # shell + cli
     zsh zsh-syntax-highlighting zsh-completions fzf neovim tmux
     eza ripgrep fd bat jq btop fastfetch tealdeer libqalculate
     github-cli typst uv gum
 
+    # dev + study
+    docker docker-compose clang r octave
+
     # passwords + fingerprint
     pass pass-otp gnome-keyring fprintd
 )
-AUR_PKGS=(zen-browser-bin tofi ttf-ms-fonts)
+AUR_PKGS=(
+    zen-browser-bin tofi ttf-ms-fonts
+    rstudio-desktop-bin pandoc-bin sioyek-appimage localsend-bin
+)
 
 pacman -Syu --needed --noconfirm "${PKGS[@]}"
 
@@ -58,9 +69,11 @@ sudo -u "$USERNAME" bash -c '
     makepkg -si --noconfirm
 '
 sudo -u "$USERNAME" yay -S --needed --noconfirm "${AUR_PKGS[@]}"
+rm -rf "$HOME_DIR/.cache"   # AUR build leftovers, a few hundred MB
 
 # ---- system -------------------------------------------------------------
-systemctl enable sshd.service fstrim.timer
+systemctl enable fstrim.timer plocate-updatedb.timer docker.socket
+usermod -aG docker "$USERNAME"
 systemctl --global enable wob.socket   # volume/brightness bar, started on first use
 
 # zsh looks for its config in ~/.config/zsh instead of ~

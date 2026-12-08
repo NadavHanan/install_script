@@ -21,9 +21,13 @@ encryption) and the disk to wipe.
 
 1. `install.sh` (on the ISO) asks the questions and runs `archinstall` with
    `archinstall/config.json`: LUKS + btrfs, systemd-boot, pipewire,
-   bluetooth, cups, iwd, power-profiles-daemon, ly login screen.
+   bluetooth, cups, iwd, power-profiles-daemon, ufw, ly login screen.
 2. `install/chroot.sh` (inside the new system) installs packages (pacman,
    then AUR through yay), enables services, and copies the config in.
+
+Nothing personal is installed or stored here. After the first boot,
+`setup-personal` adds my own layer: tailscale, ssh key, GitHub login, rclone
+and the AI coding tools.
 
 ## Layout
 
@@ -43,4 +47,4 @@ To swap a tool, change the package in `install/chroot.sh` and its name in:
 - `dotfiles/mimeapps.list` — default apps for links and file types.
 
 Font: `dotfiles/fontconfig/fonts.conf`. Colors are repeated in foot, waybar
-and mako (black background, `#c0caf5` text, `#7aa2f7` accent).
+and mako (black background; text is white in waybar, `#c0caf5` elsewhere).

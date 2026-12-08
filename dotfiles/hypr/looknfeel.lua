@@ -51,3 +51,9 @@ hl.window_rule({
   rounding    = 0,
 })
 
+-- Focus the browser when something opens a tab in it
+hl.on("window.title", function(w)
+  if w ~= hl.get_active_window() and w.class == "zen" then
+    hl.dispatch(hl.dsp.focus({ window = w }))
+  end
+end)

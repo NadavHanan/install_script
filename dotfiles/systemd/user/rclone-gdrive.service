@@ -1,0 +1,13 @@
+# Mounts the rclone remote "gdrive" at ~/GoogleDrive. Enabled by setup-personal.
+[Unit]
+Description=Google Drive mount
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/rclone mount gdrive: %h/GoogleDrive --vfs-cache-mode full --dir-cache-time 1h
+ExecStop=/usr/bin/fusermount3 -u %h/GoogleDrive
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -17,6 +17,9 @@
         },
         "power_management_config": {
             "power_management": "power-profiles-daemon"
+        },
+        "firewall_config": {
+            "firewall": "ufw"
         }
     },
     "archinstall_language": "English",

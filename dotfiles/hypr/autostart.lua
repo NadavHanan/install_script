@@ -7,5 +7,7 @@ hl.on("hyprland.start", function()
   -- polkit agent: without it, GUI privilege prompts (udiskie, …) never show
   hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
   hl.exec_cmd("pkill waybar; uwsm-app -- waybar")
+  -- dark mode for GTK4 apps (GTK3 is in ~/.config/gtk-3.0/settings.ini)
+  hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
   hl.exec_cmd(Browser)
 end)

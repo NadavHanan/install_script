@@ -12,7 +12,7 @@ It is remembered after that.
 The installer does not do these for you:
 
 ```sh
-gh auth login                      # GitHub, also used by git over https
+setup-personal                     # tailscale, ssh key, GitHub, rclone, AI tools
 fprintd-enroll                     # if you have a fingerprint reader
 setup-backup                       # btrfs snapshots + optional off-site copy
 
@@ -26,6 +26,8 @@ gpg --export-secret-keys -a <your email> > pass-key-backup.asc
 
 ## Good to know
 
+- The firewall (`ufw`) blocks incoming connections and `sshd` is off. To
+  allow ssh in: `sudo systemctl enable --now sshd && sudo ufw allow ssh`.
 - Wifi is `iwd` only, no NetworkManager: `impala` (TUI) or `iwctl`.
   Bluetooth: `bluetui`. Audio: `wiremix`.
 - The keyring unlocks with your login password (ly's PAM file does this). It is created on first use;
