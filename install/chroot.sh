@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Arch installer, part 2. Run by install.sh inside the new system (arch-chroot).
 # archinstall already did: disk, bootloader, user, pipewire, bluetooth, cups,
-# iwd networking. This adds the desktop on top.
+# iwd networking, power-profiles-daemon and the ly login screen (see
+# archinstall/config.json). This adds the desktop on top.
 # Args: <username> <git name> <git email>
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,13 +16,13 @@ HOME_DIR="/home/$USERNAME"
 PKGS=(
     base-devel git openssh man-db man-pages fwupd
 
-    # login + compositor
-    greetd greetd-tuigreet uwsm hyprland hypridle hyprlock
+    # compositor (ly starts it: pick "Hyprland (uwsm-managed)" at login)
+    uwsm hyprland hypridle hyprlock
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
     qt5-wayland qt6-wayland polkit-gnome
 
     # desktop pieces: bar, notifications, volume/brightness bar, wallpaper
-    waybar mako libnotify wob swaybg brightnessctl power-profiles-daemon
+    waybar mako libnotify wob swaybg brightnessctl
     grim slurp wl-clipboard cliphist udiskie
 
     # TUIs behind the bar: wifi, bluetooth, audio
@@ -59,19 +60,12 @@ sudo -u "$USERNAME" bash -c '
 sudo -u "$USERNAME" yay -S --needed --noconfirm "${AUR_PKGS[@]}"
 
 # ---- system -------------------------------------------------------------
-cp "$REPO/install/greetd.toml" /etc/greetd/config.toml
-systemctl enable greetd.service power-profiles-daemon.service sshd.service fstrim.timer
+systemctl enable sshd.service fstrim.timer
 systemctl --global enable wob.socket   # volume/brightness bar, started on first use
 
 # zsh looks for its config in ~/.config/zsh instead of ~
 echo 'export ZDOTDIR="$HOME/.config/zsh"' > /etc/zsh/zshenv
 chsh -s /usr/bin/zsh "$USERNAME"
-
-# Unlock gnome-keyring with the login password.
-cat >> /etc/pam.d/greetd <<'EOF'
-auth       optional     pam_gnome_keyring.so
-session    optional     pam_gnome_keyring.so auto_start
-EOF
 
 # Fingerprint for sudo, only if a reader is present. (hyprlock talks to
 # fprintd by itself, see hyprlock.conf.) Enroll later with: fprintd-enroll

@@ -14,6 +14,9 @@
         },
         "print_service_config": {
             "enabled": true
+        },
+        "power_management_config": {
+            "power_management": "power-profiles-daemon"
         }
     },
     "archinstall_language": "English",
@@ -159,7 +162,7 @@
     },
     "profile_config": {
         "gfx_driver": null,
-        "greeter": null,
+        "greeter": "ly",
         "profile": {
             "custom_settings": {},
             "details": [],

@@ -21,7 +21,7 @@ encryption) and the disk to wipe.
 
 1. `install.sh` (on the ISO) asks the questions and runs `archinstall` with
    `archinstall/config.json`: LUKS + btrfs, systemd-boot, pipewire,
-   bluetooth, cups, iwd.
+   bluetooth, cups, iwd, power-profiles-daemon, ly login screen.
 2. `install/chroot.sh` (inside the new system) installs packages (pacman,
    then AUR through yay), enables services, and copies the config in.
 
@@ -31,7 +31,6 @@ encryption) and the disk to wipe.
 - `archinstall/config.json` — base system settings; only the disk is filled
   in at install time.
 - `install/chroot.sh` — part 2. **The package list lives here.**
-- `install/greetd.toml` — login screen, copied to `/etc/greetd/config.toml`.
 - `install/POST_INSTALL.md` — notes copied to `~`: keybinds, first steps.
 - `dotfiles/` — copied as-is to `~/.config/`.
 - `bin/` — small scripts (menus, volume, screenshot, …), copied to

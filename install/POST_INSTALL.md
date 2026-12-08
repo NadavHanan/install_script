@@ -6,6 +6,9 @@ helper scripts.
 
 ## First steps
 
+At the first login screen (ly), pick the session **Hyprland (uwsm-managed)**.
+It is remembered after that.
+
 The installer does not do these for you:
 
 ```sh
@@ -25,7 +28,7 @@ gpg --export-secret-keys -a <your email> > pass-key-backup.asc
 
 - Wifi is `iwd` only, no NetworkManager: `impala` (TUI) or `iwctl`.
   Bluetooth: `bluetui`. Audio: `wiremix`.
-- The keyring unlocks with your login password. It is created on first use;
+- The keyring unlocks with your login password (ly's PAM file does this). It is created on first use;
   give it the same password or it won't auto-unlock.
 - Fingerprint works for `sudo` (one line at the top of `/etc/pam.d/sudo`)
   and the lock screen, only if a reader was detected at install time. Login
