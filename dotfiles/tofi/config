@@ -8,4 +8,4 @@ result-spacing = 25
 font = monospace
 background-color = #000A
 prompt-text = "run: "
-num-results = 6
+num-results = 5

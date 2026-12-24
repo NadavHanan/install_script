@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if command -v tofi-drun >/dev/null; then exec tofi-drun --drun-launch=true; fi
+app=$(compgen -c | sort -u | menu-pick 'Run > ')
+[[ -n $app ]] && exec -- "$app"

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if command -v tofi >/dev/null; then exec tofi --prompt-text "$1"; fi
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cat > "$tmp/items"
+foot --app-id=menu-pick bash -c 'fzf --prompt="$1" < "$2/items" > "$2/result"' _ "$1" "$tmp"
+cat "$tmp/result"

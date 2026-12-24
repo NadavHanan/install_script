@@ -5,6 +5,10 @@ local map = function(keys, func, desc, mode)
   vim.keymap.set(mode, keys, func, { desc = desc })
 end
 
+-- navigation
+map("<leader>j", "<C-d>zz", "down")
+map("<leader>k", "<C-u>zz", "up")
+
 map("<leader>g", function()
   if not vim.b.gmode_enabled then
     map("j", "gj")

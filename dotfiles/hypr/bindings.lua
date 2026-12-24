@@ -13,7 +13,7 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(FileManager))
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("tui impala"))
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("tui bluetui"))
 hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd("tui wiremix"))
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("tui qalc"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("tui --small qalc"))
 
 hl.bind("Print", hl.dsp.exec_cmd("screenshot"))
 

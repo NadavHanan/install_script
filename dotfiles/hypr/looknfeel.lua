@@ -25,13 +25,28 @@ hl.window_rule({
   size      = { 900, 500 },
 })
 
--- Terminals opened by bin/tui have app-id "TUI". Terminals opened by hand
--- keep the default app-id, so they tile as normal.
+-- Terminals opened by bin/tui have app-id "TUI" ("TUI-small" with --small).
+-- Terminals opened by hand keep the default app-id, so they tile as normal.
+-- Class matching is a full match, so "TUI" does not catch "TUI-small".
 hl.window_rule({
   match  = { class = "TUI" },
   float  = true,
   center = true,
   size   = { 800, 600 },
+})
+
+hl.window_rule({
+  match  = { class = "TUI-small" },
+  float  = true,
+  center = true,
+  size   = { 480, 300 },
+})
+
+hl.window_rule({
+  match  = { class = "org.localsend.localsend_app" },
+  float  = true,
+  center = true,
+  size   = { 400, 600 },
 })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/

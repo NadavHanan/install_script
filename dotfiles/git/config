@@ -1,4 +1,9 @@
 # user.name and user.email are added by install/chroot.sh
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status
 [init]
 	defaultBranch = master
 [pull]

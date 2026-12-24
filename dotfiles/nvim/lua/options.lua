@@ -1,11 +1,9 @@
 local opt = vim.opt
 
-opt.mouse = "a"
-opt.backspace = "indent,eol,start"
-
 -- turn off swap warning (the swap file still exist)
 opt.shortmess:append("A")
-
+opt.mouse = "a"
+opt.backspace = "indent,eol,start"
 -- Consider - as part of keyword
 opt.iskeyword:append("-")
 

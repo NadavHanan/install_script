@@ -9,7 +9,8 @@
         "fonts_config": {
             "fonts": [
                 "noto-fonts",
-                "noto-fonts-emoji"
+                "noto-fonts-emoji",
+                "ttf-liberation"
             ]
         },
         "print_service_config": {
@@ -86,6 +87,7 @@
                                 "name": "@pkg"
                             }
                         ],
+                        "dev_path": null,
                         "flags": [],
                         "fs_type": "btrfs",
                         "mount_options": [
@@ -177,5 +179,5 @@
         "enabled": true
     },
     "timezone": "Israel",
-    "version": "4.4"
+    "version": "4.5"
 }

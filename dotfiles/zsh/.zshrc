@@ -73,7 +73,7 @@ source <(fzf --zsh)
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # PATH (~/.local/bin is added for the whole session in ~/.config/uwsm/env)
-export PATH="$HOME/.pi/agent/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.pi/agent/bin:$PATH"
 
 # API keys and other secrets: kept out of the repo
 [[ -f $ZDOTDIR/secrets.zsh ]] && source $ZDOTDIR/secrets.zsh

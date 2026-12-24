@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+(( EUID != 0 )) || { echo "Run as your user." >&2; exit 1; }
+AUR_PKGS=(
+    zen-browser-bin tofi ttf-ms-fonts
+    rstudio-desktop-bin pandoc-bin sioyek-appimage localsend-bin
+    claude-code t3code-bin pi
+)
+
+if ! command -v yay >/dev/null; then
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    git clone https://aur.archlinux.org/yay-bin.git "$work"
+    (
+        cd "$work"
+        less PKGBUILD
+        read -rp "Build and install yay-bin? [y/N] " answer
+        [[ $answer == [yY] ]] || exit 1
+        makepkg -si --needed
+    )
+fi
+
+failed=()
+for pkg in "${AUR_PKGS[@]}"; do
+    yay -S --needed "$pkg" || failed+=("$pkg")
+done
+if (( ${#failed[@]} )); then
+    printf 'Failed: %s. Retry with setup --aur\n' "${failed[*]}" >&2
+    exit 1
+fi

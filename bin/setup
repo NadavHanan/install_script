@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+usage() { echo 'Usage: setup [--aur|--personal|--backup]'; }
+(( $# <= 1 )) || { usage >&2; exit 2; }
+case ${1-} in
+    '') steps=(aur personal backup) ;;
+    --aur|--personal|--backup) steps=("${1#--}") ;;
+    -h|--help) usage; exit ;;
+    *) usage >&2; exit 2 ;;
+esac
+(( EUID != 0 )) || { echo "Run as your user." >&2; exit 1; }
+dir=$(dirname "$(realpath "$0")")
+failed=()
+for i in "${!steps[@]}"; do
+    name=${steps[i]}
+    printf '\n[%d/%d] %s\n' "$((i+1))" "${#steps[@]}" "$name"
+    if "$dir/setup-$name"; then
+        echo "Completed: $name"
+    else
+        rc=$?
+        (( rc != 130 && rc != 143 )) || exit "$rc"
+        failed+=("$name")
+    fi
+done
+if (( ${#failed[@]} )); then
+    printf 'Retry: setup --%s\n' "${failed[@]}" >&2
+    exit 1
+fi

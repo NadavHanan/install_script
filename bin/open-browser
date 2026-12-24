@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+if command -v zen-browser >/dev/null; then exec zen-browser "$@"; fi
+exec chromium "$@"

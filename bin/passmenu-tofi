@@ -11,7 +11,7 @@ mapfile -t entries < <(find "$STORE" -name '*.gpg' \
 
 ((${#entries[@]})) || exit 0
 
-picked=$(printf '%s\n' "${entries[@]}" | tofi --prompt-text "pass > ")
+picked=$(printf '%s\n' "${entries[@]}" | menu-pick "pass > ")
 [[ -z "$picked" ]] && exit 0
 
 # --sensitive keeps the secret out of cliphist's history.

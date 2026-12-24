@@ -7,18 +7,25 @@ pick=$(printf '%s\n' \
     "clipboard" \
     "music" \
     "links" \
+    "color picker" \
+    "ocr" \
     "power-profile" \
     "install package" \
     "remove package" \
     "update system" \
     "system" \
-    | tofi --prompt-text "menu > ")
+    | menu-pick "menu > ")
 
 case "$pick" in
     passmenu-tofi)  exec passmenu-tofi ;;
     clipboard)      exec clipmenu-tofi ;;
     music)          exec music ;;
     links)          exec links ;;
+    "color picker") hyprpicker -a -n ;;   # click a pixel, hex goes to clipboard
+    ocr)            # select an area, its text goes to clipboard
+        area=$(slurp) || exit 0
+        grim -g "$area" - | tesseract stdin stdout -l eng+heb 2>/dev/null | wl-copy
+        notify-send "Text copied" ;;
     power-profile)  exec power-profile ;;
     # These need a terminal (sudo prompt, fzf).
     "install package") exec tui pkg install ;;

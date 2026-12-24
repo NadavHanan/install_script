@@ -1,8 +1,8 @@
 [Default Applications]
 text/plain=nvim.desktop
-text/html=zen.desktop
-x-scheme-handler/http=zen.desktop
-x-scheme-handler/https=zen.desktop
+text/html=zen.desktop;chromium.desktop;
+x-scheme-handler/http=zen.desktop;chromium.desktop;
+x-scheme-handler/https=zen.desktop;chromium.desktop;
 image/png=imv.desktop
 image/jpeg=imv.desktop
 application/pdf=org.pwmt.zathura.desktop

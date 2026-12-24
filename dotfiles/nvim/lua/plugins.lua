@@ -96,15 +96,10 @@ vim.pack.add({
   },
 })
 
--- open watch for typst
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "typst",
   once = true,
-  callback = function(args)
-    local pdf = args.file:gsub("%.typ$", ".pdf")
-    vim.fn.jobstart({ "typst", "watch", args.file, pdf })
-    vim.fn.jobstart({ "sh", "-c", 'until [ -f "' .. pdf .. '" ]; do sleep 0.1; done; exec zathura "' .. pdf .. '"' },
-      require("typst-preview").setup({ open_cmd = "chromium --app=%s" })
-      { detached = true })
+  callback = function()
+    require("typst-preview").setup({ open_cmd = "chromium --app=%s" })
   end,
 })

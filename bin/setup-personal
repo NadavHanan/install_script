@@ -2,13 +2,64 @@
 # setup-personal — the parts of the setup that are mine and need a login.
 # Run once after the first boot, as your user. Safe to run again: every step
 # skips itself if it is already done. Nothing secret is stored in the repo.
+#
+# Personal files (API keys, agent configs) live on the home server, reached
+# over tailscale. On the old machine, `setup-personal push` copies them there;
+# on the new one, `setup-personal` pulls them back into $HOME.
 set -euo pipefail
+
+SERVER=${PERSONAL_SERVER:-nadavh@100.84.192.71}   # home server, tailscale IP
+DIR=laptop-personal                                # on the server, under ~
+FILES=(                                            # relative to $HOME
+    .config/zsh/secrets.zsh          # API keys
+    .config/rclone/rclone.conf       # rclone remotes and their tokens
+    .claude/settings.json
+    .pi/agent/AGENTS.md              # also Claude's CLAUDE.md (symlink below)
+    .pi/agent/settings.json
+    .pi/agent/mcp.json               # reads the key from $ALPHAXIV_API_KEY
+    .agents/skills/find-skills
+    .agents/skills/herdr
+    .pi/agent/skills
+    .pi/agent/extensions
+    .t3/userdata/settings.json
+    .t3/userdata/client-settings.json
+    .t3/userdata/desktop-settings.json
+    .t3/userdata/keybindings.json
+)
 
 step() { printf '\n==> %s\n' "$*"; }
 
+if [[ ${1:-} == push ]]; then
+    ssh "$SERVER" "mkdir -p -m 700 $DIR"
+    cd ~ && rsync -aR --ignore-missing-args "${FILES[@]}" "$SERVER:$DIR/"
+    echo "Copied to $SERVER:$DIR"
+    exit
+fi
+
+restore_personal() {
+    local src=${PERSONAL_SOURCE:-} mode=${1:-}
+    if [[ -z $src ]]; then
+        if ssh "$SERVER" "test -d '$DIR'"; then
+            src=$DIR
+        else
+            src=/backup/laptop/reinstall-20261223/home.20261223T2210/nadav
+        fi
+    fi
+    [[ $src =~ ^[a-zA-Z0-9_./-]+$ ]] || return 1
+    ssh "$SERVER" "test -d '$src'" || { echo "Missing restore source: $src" >&2; return 1; }
+    echo "Restoring selected files from $SERVER:$src (existing files preserved)"
+    local opts=(-ar --no-implied-dirs --omit-dir-times --ignore-existing --ignore-missing-args --safe-links --itemize-changes)
+    [[ $mode != preview ]] || opts+=(--dry-run)
+    printf '%s\n' "${FILES[@]}" | rsync "${opts[@]}" --files-from=- "$SERVER:$src/" "$HOME/"
+}
+case ${1:-} in
+    preview|restore) restore_personal "$1"; exit ;;
+    "") ;;
+    *) echo "Usage: setup-personal [push|preview|restore]" >&2; exit 2 ;;
+esac
+
 step "Packages"
-sudo pacman -S --needed tailscale rclone fuse3
-yay -S --needed claude-code t3code-bin pi
+sudo pacman -S --needed tailscale rclone fuse3 rsync
 
 step "Tailscale"
 sudo systemctl enable --now tailscaled
@@ -21,8 +72,26 @@ fi
 echo "Public key, to add to servers and GitHub:"
 cat ~/.ssh/id_ed25519.pub
 
+step "Personal files from $SERVER"
+if ! ssh -o BatchMode=yes "$SERVER" true 2>/dev/null; then
+    ssh-copy-id "$SERVER" || true        # asks for the server password once
+fi
+restore_personal
+if [[ -f ~/.pi/agent/AGENTS.md && ! -e ~/.claude/CLAUDE.md ]]; then
+    mkdir -p ~/.claude
+    ln -sfn ~/.pi/agent/AGENTS.md ~/.claude/CLAUDE.md
+fi
+
 step "GitHub"
 gh auth status >/dev/null 2>&1 || gh auth login
+
+step "MCP"
+# Claude keeps the header as given, so the key is filled in here.
+if command -v claude >/dev/null && [[ -f ~/.config/zsh/secrets.zsh ]] && ! claude mcp get alphaxiv >/dev/null 2>&1; then
+    source ~/.config/zsh/secrets.zsh
+    claude mcp add --scope user --transport http alphaxiv https://api.alphaxiv.org/mcp/v1 \
+        --header "Authorization: Bearer $ALPHAXIV_API_KEY"
+fi
 
 step "rclone"
 # Remotes used so far: gdrive, dropbox, onedrive, homeserver.
@@ -36,4 +105,3 @@ fi
 
 step "Done"
 echo "claude, t3code and pi ask for their own login the first time you run them."
-echo "API keys go in ~/.config/zsh/secrets.zsh (loaded by .zshrc, not in the repo)."

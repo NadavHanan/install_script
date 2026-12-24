@@ -1,7 +1,7 @@
 Terminal    = "foot"
 FileManager = "nautilus"
-Menu        = "tofi-drun --drun-launch=true"
-Browser     = "zen-browser"
+Menu        = "app-launcher"
+Browser     = "open-browser"
 
 require("bindings")
 require("input")

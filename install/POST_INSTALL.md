@@ -9,12 +9,13 @@ helper scripts.
 At the first login screen (ly), pick the session **Hyprland (uwsm-managed)**.
 It is remembered after that.
 
-The installer does not do these for you:
+Press Super+Return and run `setup` as your normal user. For an individual
+step or retry, use `setup --aur`, `setup --personal` or `setup --backup`.
+Review the yay-bin build instructions and press q to leave the pager.
+Before Tofi and Zen are installed, Super+Space uses fzf and Super+B uses Chromium.
 
 ```sh
-setup-personal                     # tailscale, ssh key, GitHub, rclone, AI tools
 fprintd-enroll                     # if you have a fingerprint reader
-setup-backup                       # btrfs snapshots + optional off-site copy
 
 # password store: needs a GPG key first
 gpg --full-generate-key
@@ -40,3 +41,12 @@ gpg --export-secret-keys -a <your email> > pass-key-backup.asc
   btrfs to receive snapshots.
 - Passwords: `passmenu-tofi` copies a password, `passmenu-tofi user` the
   login. 2FA codes: `pass otp <entry>`.
+
+## Restore personal files
+
+After Tailscale and SSH are available, run `setup-personal preview` to inspect
+the selected files and `setup-personal restore` to copy missing files only.
+The normal setup also runs that restore. It prefers ~/laptop-personal on the
+server and falls back to the December 23 home snapshot for nadav.
+Set PERSONAL_SOURCE to another server-side home directory to override this.
+Only the listed paths are requested. Projects and chat histories need a separate restore.
