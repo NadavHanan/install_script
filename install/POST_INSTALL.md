@@ -16,8 +16,28 @@ Before Tofi and Zen are installed, Super+Space uses fzf and Super+B uses Chromiu
 
 ```sh
 fprintd-enroll                     # if you have a fingerprint reader
+```
 
-# password store: needs a GPG key first
+## Passwords (`pass`)
+
+`setup` does not restore these. Restore the old GPG key and password store
+**before** creating any new key. Run `setup --personal` first, for SSH access:
+
+```sh
+HOST=nadavh@100.84.192.71
+SRC=/backup/laptop/reinstall-20261223/home.20261223T2210/nadav   # or a newer backup
+gpgconf --kill all
+rsync -a $HOST:$SRC/.gnupg $HOST:$SRC/.password-store ~/
+gpg -K               # should list your key
+pass show <entry>    # should print a password
+```
+
+If the server is unavailable, the encrypted `KEYS` USB holds another copy;
+its `README.txt` says where everything goes.
+
+Only if there is nothing to restore, start from scratch:
+
+```sh
 gpg --full-generate-key
 pass init <your email>
 gpg --export-secret-keys -a <your email> > pass-key-backup.asc
@@ -31,8 +51,9 @@ gpg --export-secret-keys -a <your email> > pass-key-backup.asc
   allow ssh in: `sudo systemctl enable --now sshd && sudo ufw allow ssh`.
 - Wifi is `iwd` only, no NetworkManager: `impala` (TUI) or `iwctl`.
   Bluetooth: `bluetui`. Audio: `wiremix`.
-- The keyring unlocks with your login password (ly's PAM file does this). It is created on first use;
-  give it the same password or it won't auto-unlock.
+- The keyring unlocks with your login password (ly's PAM file does this). If
+  you are ever asked to create it, give it the same password or it won't
+  auto-unlock.
 - Fingerprint works for `sudo` (one line at the top of `/etc/pam.d/sudo`)
   and the lock screen, only if a reader was detected at install time. Login
   at boot always takes the password. Not every reader is supported by
