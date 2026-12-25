@@ -6,7 +6,7 @@ PKGS=(
     # Intel graphics: Vulkan + hardware video decoding
     mesa vulkan-intel intel-media-driver
 
-    # compositor (ly starts it: pick "Hyprland (uwsm-managed)" at login)
+    # compositor (ly starts it, see chroot.sh)
     uwsm hyprland hypridle hyprlock
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
     qt5-wayland qt6-wayland polkit-gnome

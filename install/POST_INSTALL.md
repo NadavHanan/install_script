@@ -6,8 +6,8 @@ helper scripts.
 
 ## First steps
 
-At the first login screen (ly), pick the session **Hyprland (uwsm-managed)**.
-It is remembered after that.
+At boot you type only the disk password; ly then logs you in to Hyprland by
+itself. After a logout ly does ask for the password.
 
 Press Super+Return and run `setup` as your normal user. For an individual
 step or retry, use `setup --aur`, `setup --personal` or `setup --backup`.
@@ -51,12 +51,12 @@ gpg --export-secret-keys -a <your email> > pass-key-backup.asc
   allow ssh in: `sudo systemctl enable --now sshd && sudo ufw allow ssh`.
 - Wifi is `iwd` only, no NetworkManager: `impala` (TUI) or `iwctl`.
   Bluetooth: `bluetui`. Audio: `wiremix`.
-- The keyring unlocks with your login password (ly's PAM file does this). If
-  you are ever asked to create it, give it the same password or it won't
-  auto-unlock.
+- The keyring (secrets saved by apps) can't unlock by itself, since no login
+  password is typed at boot. When asked to create it, leave the password empty:
+  no more prompts, and the disk encryption protects it.
 - Fingerprint works for `sudo` (one line at the top of `/etc/pam.d/sudo`)
-  and the lock screen, only if a reader was detected at install time. Login
-  at boot always takes the password. Not every reader is supported by
+  and the lock screen, only if a reader was detected at install time. The disk
+  password is always typed. Not every reader is supported by
   libfprint; check `fprintd-list $USER`.
 - Nothing is backed up until you run `setup-backup`. The target must be
   btrfs to receive snapshots.

@@ -21,7 +21,8 @@ encryption) and the disk to wipe.
 
 1. `install.sh` (on the ISO) asks the questions and runs `archinstall` with
    `archinstall/config.json`: LUKS + btrfs, systemd-boot, pipewire,
-   bluetooth, cups, iwd, power-profiles-daemon, ufw, ly login screen.
+   bluetooth, cups, iwd, power-profiles-daemon, ufw, ly login screen
+   (logs in by itself at boot, after the disk password).
 2. `install/chroot.sh` installs official packages, enables services and copies the desktop configuration.
 3. After login, open Foot with Super+Return and run `setup` as your user.
    It runs the following steps in order. To run a single step use its flag.

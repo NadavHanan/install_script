@@ -25,6 +25,18 @@ systemctl --global enable wob.socket   # volume/brightness bar, started on first
 echo 'export ZDOTDIR="$HOME/.config/zsh"' > /etc/zsh/zshenv
 chsh -s /usr/bin/zsh "$USERNAME"
 
+# Quiet boot: the kernel parameters are built into the boot image, so rebuild it
+sed -i 's/$/ quiet/' /etc/kernel/cmdline
+mkinitcpio -P
+
+# Log in without a password at boot: the disk password was just typed anyway.
+# Ly still asks after a logout, with the cursor already on the password.
+sed -i "s/^auto_login_user *=.*/auto_login_user = $USERNAME/
+        s/^auto_login_session *=.*/auto_login_session = hyprland-uwsm/
+        s/^default_input *=.*/default_input = password/" /etc/ly/config.ini
+grep -qx "auto_login_user = $USERNAME" /etc/ly/config.ini
+grep -qx "auto_login_session = hyprland-uwsm" /etc/ly/config.ini
+
 # Fingerprint for sudo, only if a reader is present. (hyprlock talks to
 # fprintd by itself, see hyprlock.conf.) Enroll later with: fprintd-enroll
 if grep -qi 'finger\|goodix\|validity' /sys/bus/usb/devices/*/product 2>/dev/null; then
