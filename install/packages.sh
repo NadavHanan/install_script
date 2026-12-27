@@ -6,6 +6,9 @@ PKGS=(
     # Intel graphics: Vulkan + hardware video decoding
     mesa vulkan-intel intel-media-driver
 
+    # Intel audio firmware and webcam controls
+    sof-firmware v4l-utils
+
     # compositor (ly starts it, see chroot.sh)
     uwsm hyprland hypridle hyprlock
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
