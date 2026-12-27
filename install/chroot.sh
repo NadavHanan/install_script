@@ -25,8 +25,8 @@ systemctl --global enable wob.socket   # volume/brightness bar, started on first
 echo 'export ZDOTDIR="$HOME/.config/zsh"' > /etc/zsh/zshenv
 chsh -s /usr/bin/zsh "$USERNAME"
 
-# Quiet boot: the kernel parameters are built into the boot image, so rebuild it
-sed -i 's/$/ quiet/' /etc/kernel/cmdline
+source "$REPO/install/boot.sh"
+configure_boot /etc
 mkinitcpio -P
 
 # Log in without a password at boot: the disk password was just typed anyway.

@@ -13,16 +13,13 @@ if ! command -v yay >/dev/null; then
     git clone https://aur.archlinux.org/yay-bin.git "$work"
     (
         cd "$work"
-        less PKGBUILD
-        read -rp "Build and install yay-bin? [y/N] " answer
-        [[ $answer == [yY] ]] || exit 1
-        makepkg -si --needed
+        makepkg -si --needed --noconfirm
     )
 fi
 
 failed=()
 for pkg in "${AUR_PKGS[@]}"; do
-    yay -S --needed "$pkg" || failed+=("$pkg")
+    yay -S --needed --noconfirm "$pkg" || failed+=("$pkg")
 done
 if (( ${#failed[@]} )); then
     printf 'Failed: %s. Retry with setup --aur\n' "${failed[*]}" >&2

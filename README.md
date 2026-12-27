@@ -23,13 +23,13 @@ encryption) and the disk to wipe.
    `archinstall/config.json`: LUKS + btrfs, systemd-boot, pipewire,
    bluetooth, cups, iwd, power-profiles-daemon, ufw, ly login screen
    (logs in by itself at boot, after the disk password).
-2. `install/chroot.sh` installs official packages, enables services and copies the desktop configuration.
+2. `install/chroot.sh` configures systemd and sd-encrypt in the initramfs for early TPM initialization, installs official packages, enables services and copies the desktop configuration.
 3. After login, open Foot with Super+Return and run `setup` as your user.
    It runs the following steps in order. To run a single step use its flag.
 
 | Command | Action |
 | --- | --- |
-| `setup --aur` | Review and build yay-bin if needed, then install optional packages and AI tools with normal sudo prompts |
+| `setup --aur` | Build yay-bin if needed and install AUR packages with `--noconfirm`. sudo may still ask for authentication |
 | `setup --personal` | Configure Tailscale, SSH, selected personal files, GitHub and rclone |
 | `setup --backup` | Choose the btrbk destination and run the first backup |
 

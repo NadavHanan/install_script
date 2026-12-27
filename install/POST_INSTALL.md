@@ -11,7 +11,7 @@ itself. After a logout ly does ask for the password.
 
 Press Super+Return and run `setup` as your normal user. For an individual
 step or retry, use `setup --aur`, `setup --personal` or `setup --backup`.
-Review the yay-bin build instructions and press q to leave the pager.
+AUR builds and installs accept defaults automatically. sudo may still prompt for authentication.
 Before Tofi and Zen are installed, Super+Space uses fzf and Super+B uses Chromium.
 
 ```sh
