@@ -39,7 +39,9 @@ grep -qx "auto_login_session = hyprland-uwsm" /etc/ly/config.ini
 
 # Fingerprint for sudo, only if a reader is present. (hyprlock talks to
 # fprintd by itself, see hyprlock.conf.) Enroll later with: fprintd-enroll
-if grep -qi 'finger\|goodix\|validity' /sys/bus/usb/devices/*/product 2>/dev/null; then
+# Synaptics 06cb:00bd has no product string. USB uevent IDs omit leading zeros.
+if grep -qi 'finger\|goodix\|validity' /sys/bus/usb/devices/*/product 2>/dev/null ||
+   grep -qiE '^PRODUCT=0?6cb/0{0,2}bd/' /sys/bus/usb/devices/*/uevent 2>/dev/null; then
     sed -i '1i auth sufficient pam_fprintd.so' /etc/pam.d/sudo
 fi
 
