@@ -40,6 +40,12 @@
   margin: 0 7.5px;
 }
 
+#bluetooth,
+#network,
+#pulseaudio {
+  font-size: 18px;
+}
+
 #battery.discharging.critical {
   color: red;
 }
