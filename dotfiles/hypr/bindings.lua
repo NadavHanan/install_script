@@ -15,6 +15,8 @@ hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("tui bluetui"))
 hl.bind(mainMod .. " + CTRL + A", hl.dsp.exec_cmd("tui wiremix"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("tui --small qalc"))
 
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("todo")) -- Todoist window
+
 hl.bind("Print", hl.dsp.exec_cmd("screenshot"))
 
 -- Move focus with mainMod + arrow keys

@@ -20,6 +20,9 @@ PKGS=(
     grim slurp wl-clipboard cliphist udiskie hyprpicker
     tesseract tesseract-data-eng tesseract-data-heb
 
+    # Todoist window (bin/todo)
+    quickshell
+
     # TUIs behind the bar: wifi, bluetooth, audio
     impala bluetui wiremix
 
@@ -38,5 +41,5 @@ PKGS=(
     docker docker-compose clang r octave
 
     # passwords + fingerprint
-    pass pass-otp gnome-keyring fprintd
+    pass pass-otp gnome-keyring libsecret fprintd
 )

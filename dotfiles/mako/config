@@ -5,8 +5,9 @@ max-icon-size=32
 font=monospace 14px
 width=200
 
-text-color=#c0caf5
-border-color=#7aa2f7
+text-color=#ffffff
+border-color=#ffffff
+border-size=1
 background-color=#000000
 
 [urgency=critical]

@@ -3,6 +3,7 @@
 set -euo pipefail
 
 pick=$(printf '%s\n' \
+    "todo" \
     "passmenu-tofi" \
     "clipboard" \
     "music" \
@@ -17,6 +18,7 @@ pick=$(printf '%s\n' \
     | menu-pick "menu > ")
 
 case "$pick" in
+    todo)           exec todo ;;
     passmenu-tofi)  exec passmenu-tofi ;;
     clipboard)      exec clipmenu-tofi ;;
     music)          exec music ;;

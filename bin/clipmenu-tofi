@@ -7,9 +7,11 @@ command -v cliphist >/dev/null 2>&1 || exit 0
 history=$(cliphist list 2>/dev/null) || exit 0
 [[ -n "$history" ]] || exit 0
 
-picked=$(printf '%s\n' "$history" | menu-pick "clip > ")
-[[ -z "$picked" ]] && exit 0
+picked=$(menu-pick "clip > " <<< "$history") || exit 0
+[[ -n "$picked" ]] || exit 0
 
-# Drop it from history so copies don't accumulate duplicates.
-printf '%s' "$picked" | cliphist delete >/dev/null
-printf '%s' "$picked" | cliphist decode | wl-copy
+# Decode first so a missing entry cannot clear the current clipboard.
+tmp=$(mktemp)
+trap 'rm -f -- "$tmp"' EXIT
+cliphist decode <<< "$picked" > "$tmp"
+wl-copy < "$tmp"

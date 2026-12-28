@@ -62,6 +62,8 @@ gpg --export-secret-keys -a <your email> > pass-key-backup.asc
   btrfs to receive snapshots.
 - Passwords: `passmenu-tofi` copies a password, `passmenu-tofi user` the
   login. 2FA codes: `pass otp <entry>`.
+- Todoist: Super+T opens your tasks. Store the API token in GNOME Keyring with
+  `secret-tool store --label="Todoist API token" service todoist account personal` (Todoist > Settings > Integrations > Developer).
 
 ## Restore personal files
 

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# todoist — the Todoist calls behind the todo window (quickshell/todo).
+#   todoist token       print the API token
+#   todoist list        open tasks by date, undated last, as JSON: [{id, content, when, overdue}]
+#   todoist add <text>  quick add, e.g. "לקנות חלב tomorrow 18:00 #Shopping"
+#   todoist done <id>   complete a task; click the notification to undo
+set -euo pipefail
+
+token() { echo "${TODOIST_TOKEN:-$(secret-tool lookup service todoist account personal)}"; }
+
+api() {  # api <path> [curl args]. The header goes through a pipe, not the arguments.
+    curl -sS --fail --max-time 15 -H @<(echo "Authorization: Bearer $TODOIST_TOKEN") \
+        "https://api.todoist.com/api/v1/tasks${1:+/$1}" "${@:2}"
+}
+
+fail() { notify-send -u normal -- "Todoist" "$1"; exit 1; }
+
+TODOIST_TOKEN=$(token) && [[ $TODOIST_TOKEN ]] || fail "Todoist token unavailable in the keyring"
+
+case "${1:-}" in
+    token) echo "$TODOIST_TOKEN" ;;
+    list)
+        # One page: the first 200 tasks.
+        tasks=$(api "" -G -d limit=200) || fail "Could not load tasks"
+        # due.date is a day, a local time, or a UTC time ending in Z.
+        jq -c --arg today "$(date +%F)" --arg now "$(date +%FT%T)" '
+            [.results[]
+             | ((.due.date // "") | sub("\\.[0-9]+"; "")
+                | if endswith("Z") then fromdate | strflocaltime("%FT%T") else . end) as $due
+             | {id, content, day: $due[:10], order: .day_order, child: .child_order,
+                overdue: ($due != "" and $due < (if $due | contains("T") then $now else $today end)),
+                when: (if $due == "" then ""
+                       elif $due[:10] == $today then $due[11:16] | if . == "" then "היום" else . end
+                       else $due[8:10] + "/" + $due[5:7] end)}]
+            | sort_by(.day == "", .day, .order, .child)
+            | map({id, content, when, overdue})' <<< "$tasks" ;;
+    add)
+        task=$(jq -n --arg text "$2" '{$text}' \
+            | api quick -H "Content-Type: application/json" -d @-) || fail "Not added: $2"
+        notify-send -- "$(jq -r .content <<< "$task")" \
+            "Added · $(jq -r '.due.string // "no date"' <<< "$task")" ;;
+    done)
+        task=$(api "$2") && api "$2/close" -X POST || fail "Could not complete the task"
+        name=$(jq -r .content <<< "$task")
+        if [[ $(jq -r .due.is_recurring <<< "$task") == true ]]; then
+            # Closing moved it to its next date, which reopen does not revert.
+            notify-send -- "$name" "Done · repeats"
+            exit
+        fi
+        # notify-send waits for the click, so leave it in the background.
+        {
+            if [[ $(notify-send -A default=Undo -- "$name" "Done · click to undo") == default ]]; then
+                api "$2/reopen" -X POST || fail "Could not undo"
+            fi
+        } &> /dev/null & ;;
+    *) sed -n '2,6s/^# //p' "$0"; exit 1 ;;
+esac

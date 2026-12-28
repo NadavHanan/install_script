@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# todo — Todoist in a Quickshell window (quickshell/todo). Run again to close it.
+set -euo pipefail
+qs -c todo kill 2>/dev/null && exit
+# Read the token first: a keyring unlock prompt would be stuck behind the window.
+TODOIST_TOKEN=$(todoist token)
+export TODOIST_TOKEN
+exec qs -c todo
